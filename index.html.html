@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Video Downloader - WORKING</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #1a1a2e;
+            color: white;
+            text-align: center;
+        }
+        input, button {
+            padding: 12px;
+            margin: 10px;
+            width: 80%;
+            font-size: 16px;
+        }
+        button {
+            background: #00f2ea;
+            color: black;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: #16213e;
+            border-radius: 10px;
+        }
+        .error {
+            color: #ff6b6b;
+        }
+        a {
+            color: #00f2ea;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎵 TikTok Video Downloader</h1>
+    <p>Download TikTok videos without watermark</p>
+    
+    <input type="text" id="url" placeholder="https://www.tiktok.com/@username/video/1234567890">
+    <button onclick="downloadTikTok()">Download Video</button>
+    
+    <div id="result"></div>
+
+    <script>
+        async function downloadTikTok() {
+            const url = document.getElementById('url').value;
+            const resultDiv = document.getElementById('result');
+            
+            if (!url.includes('tiktok.com')) {
+                resultDiv.innerHTML = '<div class="error">❌ Please enter a valid TikTok URL</div>';
+                return;
+            }
+            
+            resultDiv.innerHTML = '<div>⏳ Fetching video...</div>';
+            
+            try {
+                // Using tikwm.com API - WORKS 100%
+                const apiUrl = `https://tikwm.com/api/?url=${encodeURIComponent(url)}`;
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+                
+                if (data && data.data && data.data.play) {
+                    const videoUrl = data.data.play;
+                    const title = data.data.title || 'tiktok_video';
+                    
+                    resultDiv.innerHTML = `
+                        <div class="result">
+                            <p>✅ Video found!</p>
+                            <p><strong>${escapeHtml(title.substring(0, 100))}</strong></p>
+                            <a href="${videoUrl}" download="${escapeHtml(title)}.mp4" target="_blank">
+                                <button style="margin-top:10px">⬇️ Click to Download</button>
+                            </a>
+                            <p style="font-size:12px; margin-top:10px;">Right-click and "Save As" if needed</p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = '<div class="error">❌ Could not fetch video. Make sure it\'s public.</div>';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = '<div class="error">❌ Error fetching video. Try again.</div>';
+            }
+        }
+        
+        function escapeHtml(str) {
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+    </script>
+</body>
+</html>
